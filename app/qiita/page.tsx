@@ -1,17 +1,19 @@
 "use client";
 
-import { QiitaResponse } from "@/domain/Article";
+import { QiitaArticle } from "@/domain/Article";
 import axios from "axios";
 import { useEffect, useState } from "react";
+import { getQiitaTagStyle } from "../qiitaTagStyles";
 
 export default function Qiita() {
-  const [qiitaItems, setQiitaItems] = useState<QiitaResponse[]>([]);
+  const [qiitaItems, setQiitaItems] = useState<QiitaArticle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const fetchQiitaItems = async () => {
-    const response = await axios.get<QiitaResponse[]>("/api/qiita");
+    const response = await axios.get<QiitaArticle[]>("/api/qiita");
     return response.data;
   };
 
+  // Fetch Qiita articles when the component mounts
   useEffect(() => {
     fetchQiitaItems()
       .then((items) => {
@@ -60,11 +62,15 @@ export default function Qiita() {
               <h2 className="line-clamp-2 text-base font-semibold leading-snug text-foreground group-hover:text-qiita-green">
                 {item.title}
               </h2>
-              <div className="mt-3 flex items-center gap-2">
-                <span className="inline-block rounded-full bg-qiita-green-light px-2.5 py-0.5 text-xs font-medium text-qiita-green">
-                  Qiita
-                </span>
-                {/* <span className="text-xs text-muted">外部リンク ↗</span>{" "} */}
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {item.tags.map((tag) => (
+                  <span
+                    key={tag.name}
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${getQiitaTagStyle(tag.name)}`}
+                  >
+                    {tag.name}
+                  </span>
+                ))}
               </div>
             </a>
           ))}

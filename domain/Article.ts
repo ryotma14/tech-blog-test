@@ -1,8 +1,22 @@
-export type QiitaResponse = {
+export type QiitaApiItem = {
+  id: string;
+  title: string;
+  url: string;
+  body: string;
+  tags: QiitaTag[];
+};
+
+export type QiitaArticle = {
   id: string;
   title: string;
   url: string;
   image: string;
+  tags: QiitaTag[];
+};
+
+export type QiitaTag = {
+  name: string;
+  versions: string[];
 };
 
 export type MicrocmsContent = {

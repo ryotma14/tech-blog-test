@@ -1,8 +1,38 @@
-import { MicrocmsResponse, QiitaResponse } from "@/domain/Article";
+import { MicrocmsResponse, QiitaApiItem } from "@/domain/Article";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getQiitaTagStyle } from "./qiitaTagStyles";
+
+const QIITA_PLACEHOLDER_IMAGE = "/qiita-article-placeholder.png";
+const QIITA_IMAGE_HOST = "qiita-image-store.s3.ap-northeast-1.amazonaws.com";
+
+function getQiitaHeroImage(body: string) {
+  const markdownImage = body.match(
+    /!\[[^\]]*\]\(\s*(https?:\/\/[^\s)]+)(?:\s+["'][^"']*["'])?\s*\)/i,
+  );
+  const htmlImage = body.match(
+    /<img[^>]+src=["'](https?:\/\/[^"']+)["'][^>]*>/i,
+  );
+  const imageUrl = markdownImage?.[1] ?? htmlImage?.[1];
+
+  if (!imageUrl) {
+    return QIITA_PLACEHOLDER_IMAGE;
+  }
+
+  try {
+    const url = new URL(imageUrl.replaceAll("&amp;", "&"));
+
+    if (url.protocol === "https:" && url.hostname === QIITA_IMAGE_HOST) {
+      return url.href;
+    }
+  } catch {
+    // URLとして解析できない画像はプレースホルダーを使用する
+  }
+
+  return QIITA_PLACEHOLDER_IMAGE;
+}
 
 function CardSkeleton() {
   return (
@@ -24,7 +54,7 @@ function CardSkeleton() {
 }
 
 async function QiitaArticles() {
-  const response = await axios.get<QiitaResponse[]>(
+  const response = await axios.get<QiitaApiItem[]>(
     "https://qiita.com/api/v2/items?query=user:Sicut_study&per_page=4",
     {
       headers: {
@@ -37,7 +67,8 @@ async function QiitaArticles() {
     id: item.id,
     title: item.title,
     url: item.url,
-    image: "/qiita-article-placeholder.png",
+    image: getQiitaHeroImage(item.body),
+    tags: item.tags,
   }));
 
   return (
@@ -64,9 +95,19 @@ async function QiitaArticles() {
             <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground group-hover:text-qiita-green">
               {item.title}
             </p>
-            <span className="mt-2 inline-block rounded-full bg-qiita-green-light px-2.5 py-0.5 text-xs font-medium text-qiita-green">
+            {/* <span className="mt-2 inline-block rounded-full bg-qiita-green-light px-2.5 py-0.5 text-xs font-medium text-qiita-green">
               Qiita
-            </span>
+            </span> */}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {item.tags.map((tag) => (
+                <span
+                  key={tag.name}
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${getQiitaTagStyle(tag.name)}`}
+                >
+                  {tag.name}
+                </span>
+              ))}
+            </div>
           </div>
         </a>
       ))}
@@ -76,7 +117,7 @@ async function QiitaArticles() {
 
 async function MicrocmsArticles() {
   const response = await axios.get<MicrocmsResponse>(
-    "https://techblogtest.microcms.io/api/v1/blogs",
+    "https://techblogtest.microcms.io/api/v1/blogs?limit=4",
     {
       headers: {
         "X-MICROCMS-API-KEY": `${process.env.MICROCMS_API_KEY}`,

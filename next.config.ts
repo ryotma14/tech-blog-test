@@ -4,10 +4,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: "https", // 画像のURLのプロトコルを指定
-        hostname: "pbs.twimg.com", // 画像のURLのホスト名を指定
-        // port: "",
-        // pathname: "/media/**",
+        protocol: "https",
+        hostname: "qiita-image-store.s3.ap-northeast-1.amazonaws.com",
       },
       {
         protocol: "https",

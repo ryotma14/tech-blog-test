@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   description: "Qiita & MicroCMS Tech Blog",
 };
 
+// RootLayoutコンポーネントは、アプリケーション全体のレイアウトを定義するためのコンポーネント
 export default function RootLayout({
   children,
 }: Readonly<{
