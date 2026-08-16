@@ -1,7 +1,5 @@
 "use client";
 
-//API Route に変える
-// TO DO
 import { QiitaResponse } from "@/domain/Article";
 import axios from "axios";
 import { useEffect, useState } from "react";
@@ -9,16 +7,8 @@ import { useEffect, useState } from "react";
 export default function Qiita() {
   const [qiitaItems, setQiitaItems] = useState<QiitaResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
   const fetchQiitaItems = async () => {
-    const response = await axios.get<QiitaResponse[]>(
-      "https://qiita.com/api/v2/items?query=user:Sicut_study&per_page=20",
-      {
-        headers: {
-          Authorization: `Bearer ${process.env.NEXT_PUBLIC_QIITA_API_KEY}`, //NEXT_PUBLIC_ Client（ブラウザ）でも使える → 秘密情報は禁止
-        },
-      },
-    );
+    const response = await axios.get<QiitaResponse[]>("/api/qiita");
     return response.data;
   };
 
