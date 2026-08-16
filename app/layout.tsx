@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
 import CurrentYear from "./CurrentYear";
@@ -37,8 +38,15 @@ export default function RootLayout({
           <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
             <Link
               href="/"
-              className="text-xl font-bold tracking-tight text-foreground transition-colors hover:text-accent"
+              className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground transition-colors hover:text-accent"
             >
+              <Image
+                src="/tech-blog-icon.png"
+                width={32}
+                height={32}
+                alt=""
+                className="rounded-lg"
+              />
               Tech Blog
             </Link>
             <ul className="flex items-center gap-1">

@@ -87,7 +87,8 @@ async function QiitaArticles() {
               alt={item.title}
               fill
               sizes="(max-width: 639px) calc(100vw - 3rem), 480px"
-              loading={index === 0 ? "eager" : "lazy"}
+              quality={65}
+              preload={index === 0}
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           </div>
@@ -134,7 +135,7 @@ async function MicrocmsArticles() {
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {items.map((item, index) => (
+      {items.map((item) => (
         <Link
           key={item.id}
           href={item.url}
@@ -146,7 +147,7 @@ async function MicrocmsArticles() {
               alt={item.title}
               fill
               sizes="(max-width: 639px) calc(100vw - 3rem), 480px"
-              loading={index === 0 ? "eager" : "lazy"}
+              quality={65}
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           </div>
